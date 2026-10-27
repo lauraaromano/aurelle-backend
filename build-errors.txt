@@ -1,0 +1,8 @@
+Arquivo reservado para registrar erros de build relevantes do projeto.
+
+Não registrar neste arquivo:
+- senhas;
+- tokens;
+- strings de conexão completas;
+- dados pessoais;
+- credenciais do banco.

@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="Aurelle.Api/Aurelle.Api.csproj" />
+  <Project Path="Aurelle.Data/Aurelle.Data.csproj" />
+  <Project Path="Aurelle.Model/Aurelle.Model.csproj" />
+  <Project Path="Aurelle.Repository/Aurelle.Repository.csproj" />
+  <Project Path="Aurelle.Service/Aurelle.Service.csproj" />
+  <Project Path="Aurelle.Tests/Aurelle.Tests.csproj" />
+</Solution>
