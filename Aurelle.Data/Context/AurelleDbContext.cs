@@ -1,10 +1,24 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Aurelle.Model.Entities;
+using Microsoft.EntityFrameworkCore;
 
-namespace Aurelle.Data.Context
+namespace Aurelle.Data.Context;
+
+public class AurelleDbContext : DbContext
 {
-    internal class AurelleDbContext
+    public AurelleDbContext(
+        DbContextOptions<AurelleDbContext> options)
+        : base(options)
     {
+    }
+
+    public DbSet<Product> Products => Set<Product>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(AurelleDbContext).Assembly
+        );
     }
 }
