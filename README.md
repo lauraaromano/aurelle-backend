@@ -28,3 +28,13 @@ Banco esperado:
 
 ```text
 aurelle
+
+{
+  "name": "Glow Face Serum",
+  "description": "Sérum facial hidratante para uma rotina de autocuidado.",
+  "price": 89.90,
+  "stockQuantity": 20,
+  "imageUrl": "https://exemplo.com/glow-face-serum.png"
+}
+
+crl + f5
