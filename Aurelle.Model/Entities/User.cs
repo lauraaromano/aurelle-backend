@@ -10,6 +10,8 @@ public class User
 
     public string PasswordHash { get; set; } = string.Empty;
 
+    public string Role { get; set; } = "Client";
+
     public bool IsActive { get; set; } = true;
 
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

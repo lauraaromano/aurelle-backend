@@ -1,4 +1,5 @@
 ﻿using Aurelle.Model.Entities;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -24,6 +25,11 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsRequired()
             .HasMaxLength(500);
 
+        builder.Property(user => user.Role)
+            .IsRequired()
+            .HasMaxLength(20)
+            .HasDefaultValue("Client");
+
         builder.Property(user => user.IsActive)
             .IsRequired()
             .HasDefaultValue(true);
@@ -38,5 +44,7 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
             .IsUnique();
 
         builder.HasIndex(user => user.IsActive);
+
+        builder.HasIndex(user => user.Role);
     }
 }

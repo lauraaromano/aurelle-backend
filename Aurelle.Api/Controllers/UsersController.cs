@@ -1,5 +1,8 @@
-﻿using Aurelle.Model.DTOs.Users;
+﻿using System.Security.Claims;
+
+using Aurelle.Model.DTOs.Users;
 using Aurelle.Service.Interfaces;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -16,6 +19,8 @@ public class UsersController : ControllerBase
         _userService = userService;
     }
 
+    // Público: qualquer pessoa pode fazer login.
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<ActionResult<LoginResponse>> Login(
         [FromBody] LoginRequest request,
@@ -38,7 +43,8 @@ public class UsersController : ControllerBase
         return Ok(loginResponse);
     }
 
-    [Authorize]
+    // Somente administradores podem listar todos os usuários.
+    [Authorize(Roles = "Admin")]
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<UserResponse>>> GetAll(
         CancellationToken cancellationToken
@@ -51,6 +57,8 @@ public class UsersController : ControllerBase
         return Ok(users);
     }
 
+    // Admin pode consultar qualquer usuário.
+    // Client só pode consultar o próprio perfil.
     [Authorize]
     [HttpGet("{userId:int}")]
     public async Task<ActionResult<UserResponse>> GetById(
@@ -58,6 +66,11 @@ public class UsersController : ControllerBase
         CancellationToken cancellationToken
     )
     {
+        if (!IsAdmin() && !IsCurrentUser(userId))
+        {
+            return Forbid();
+        }
+
         var user = await _userService.GetByIdAsync(
             userId,
             cancellationToken
@@ -74,6 +87,8 @@ public class UsersController : ControllerBase
         return Ok(user);
     }
 
+    // Público: todo novo cadastro começa como Client.
+    [AllowAnonymous]
     [HttpPost]
     public async Task<ActionResult<UserResponse>> Create(
         [FromBody] CreateUserRequest request,
@@ -102,6 +117,8 @@ public class UsersController : ControllerBase
         }
     }
 
+    // Admin pode editar qualquer usuário.
+    // Client só pode editar o próprio perfil.
     [Authorize]
     [HttpPut("{userId:int}")]
     public async Task<ActionResult<UserResponse>> Update(
@@ -110,6 +127,11 @@ public class UsersController : ControllerBase
         CancellationToken cancellationToken
     )
     {
+        if (!IsAdmin() && !IsCurrentUser(userId))
+        {
+            return Forbid();
+        }
+
         try
         {
             var user = await _userService.UpdateAsync(
@@ -137,7 +159,8 @@ public class UsersController : ControllerBase
         }
     }
 
-    [Authorize]
+    // Somente administradores podem excluir usuários.
+    [Authorize(Roles = "Admin")]
     [HttpDelete("{userId:int}")]
     public async Task<IActionResult> Delete(
         int userId,
@@ -158,5 +181,23 @@ public class UsersController : ControllerBase
         }
 
         return NoContent();
+    }
+
+    private bool IsAdmin()
+    {
+        return User.IsInRole("Admin");
+    }
+
+    private bool IsCurrentUser(int userId)
+    {
+        var currentUserIdValue = User.FindFirstValue(
+            ClaimTypes.NameIdentifier
+        );
+
+        return int.TryParse(
+            currentUserIdValue,
+            out var currentUserId
+        )
+        && currentUserId == userId;
     }
 }

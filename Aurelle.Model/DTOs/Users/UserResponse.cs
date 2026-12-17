@@ -8,6 +8,8 @@ public class UserResponse
 
     public string Email { get; set; } = string.Empty;
 
+    public string Role { get; set; } = "Client";
+
     public bool IsActive { get; set; }
 
     public DateTime CreatedAt { get; set; }

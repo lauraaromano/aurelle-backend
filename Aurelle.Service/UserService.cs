@@ -79,6 +79,10 @@ public class UserService : IUserService
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(
                 request.Password
             ),
+
+            // Todo cadastro público começa como cliente.
+            Role = "Client",
+
             IsActive = true,
             CreatedAt = DateTime.UtcNow,
         };
@@ -131,12 +135,16 @@ public class UserService : IUserService
         user.Email = normalizedEmail;
         user.UpdatedAt = DateTime.UtcNow;
 
+        // A senha só é alterada se uma nova senha for enviada.
         if (!string.IsNullOrWhiteSpace(request.Password))
         {
             user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(
                 request.Password
             );
         }
+
+        // A Role não é alterada neste método.
+        // Ela será modificada somente em uma operação administrativa segura.
 
         var updatedUser = await _userRepository.UpdateAsync(
             user,
@@ -184,7 +192,7 @@ public class UserService : IUserService
             cancellationToken
         );
 
-        if (user is null)
+        if (user is null || !user.IsActive)
         {
             return null;
         }
@@ -220,6 +228,7 @@ public class UserService : IUserService
             UserId = user.UserId,
             FullName = user.FullName,
             Email = user.Email,
+            Role = user.Role,
             IsActive = user.IsActive,
             CreatedAt = user.CreatedAt,
             UpdatedAt = user.UpdatedAt,

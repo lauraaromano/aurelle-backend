@@ -13,7 +13,9 @@ public class JwtTokenService : ITokenService
 {
     private readonly IConfiguration _configuration;
 
-    public JwtTokenService(IConfiguration configuration)
+    public JwtTokenService(
+        IConfiguration configuration
+    )
     {
         _configuration = configuration;
     }
@@ -39,10 +41,16 @@ public class JwtTokenService : ITokenService
             _configuration["Jwt:ExpirationInMinutes"];
 
         var expirationInMinutes =
-            int.TryParse(expirationValue, out var parsedExpiration)
+            int.TryParse(
+                expirationValue,
+                out var parsedExpiration
+            )
                 ? parsedExpiration
                 : 120;
 
+        var userRole = string.IsNullOrWhiteSpace(user.Role)
+            ? "Client"
+            : user.Role;
 
         var claims = new List<Claim>
         {
@@ -50,13 +58,20 @@ public class JwtTokenService : ITokenService
                 ClaimTypes.NameIdentifier,
                 user.UserId.ToString()
             ),
+
             new(
                 ClaimTypes.Name,
                 user.FullName
             ),
+
             new(
                 ClaimTypes.Email,
                 user.Email
+            ),
+
+            new(
+                ClaimTypes.Role,
+                userRole
             ),
         };
 
