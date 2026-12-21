@@ -6,7 +6,8 @@ namespace Aurelle.Data.Context;
 public class AurelleDbContext : DbContext
 {
     public AurelleDbContext(
-        DbContextOptions<AurelleDbContext> options)
+        DbContextOptions<AurelleDbContext> options
+    )
         : base(options)
     {
     }
@@ -14,6 +15,10 @@ public class AurelleDbContext : DbContext
     public DbSet<Product> Products => Set<Product>();
 
     public DbSet<User> Users => Set<User>();
+
+    public DbSet<Cart> Carts => Set<Cart>();
+
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(
         ModelBuilder modelBuilder

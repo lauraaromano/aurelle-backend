@@ -1,7 +1,3 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi;
 using System.Security.Claims;
 using System.Text;
 
@@ -12,6 +8,11 @@ using Aurelle.Service;
 using Aurelle.Service.Interfaces;
 using Aurelle.Service.Security;
 
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Controllers
@@ -19,23 +20,54 @@ builder.Services.AddControllers();
 
 // Entity Framework + MySQL
 var connectionString =
-    builder.Configuration.GetConnectionString("DefaultConnection");
+    builder.Configuration.GetConnectionString(
+        "DefaultConnection"
+    );
 
 builder.Services.AddDbContext<AurelleDbContext>(options =>
 {
     options.UseMySql(
         connectionString,
-        ServerVersion.AutoDetect(connectionString));
+        ServerVersion.AutoDetect(connectionString)
+    );
 });
 
 // Repositories
-builder.Services.AddScoped<IProductRepository, ProductRepository>();
-builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<
+    IProductRepository,
+    ProductRepository
+>();
+
+builder.Services.AddScoped<
+    IUserRepository,
+    UserRepository
+>();
+
+builder.Services.AddScoped<
+    ICartRepository,
+    CartRepository
+>();
 
 // Services
-builder.Services.AddScoped<IProductService, ProductService>();
-builder.Services.AddScoped<IUserService, UserService>();
-builder.Services.AddScoped<ITokenService, JwtTokenService>();
+builder.Services.AddScoped<
+    IProductService,
+    ProductService
+>();
+
+builder.Services.AddScoped<
+    IUserService,
+    UserService
+>();
+
+builder.Services.AddScoped<
+    ICartService,
+    CartService
+>();
+
+builder.Services.AddScoped<
+    ITokenService,
+    JwtTokenService
+>();
 
 // JWT
 var jwtKey = builder.Configuration["Jwt:Key"];
@@ -52,23 +84,27 @@ builder.Services.AddAuthentication(options =>
 })
 .AddJwtBearer(options =>
 {
-    options.TokenValidationParameters = new TokenValidationParameters
-    {
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(
-            Encoding.UTF8.GetBytes(jwtKey!)),
+    options.TokenValidationParameters =
+        new TokenValidationParameters
+        {
+            ValidateIssuerSigningKey = true,
 
-        ValidateIssuer = true,
-        ValidIssuer = jwtIssuer,
+            IssuerSigningKey =
+                new SymmetricSecurityKey(
+                    Encoding.UTF8.GetBytes(jwtKey!)
+                ),
 
-        ValidateAudience = true,
-        ValidAudience = jwtAudience,
+            ValidateIssuer = true,
+            ValidIssuer = jwtIssuer,
 
-        RoleClaimType = ClaimTypes.Role,
+            ValidateAudience = true,
+            ValidAudience = jwtAudience,
 
-        ValidateLifetime = true,
-        ClockSkew = TimeSpan.Zero
-    };
+            RoleClaimType = ClaimTypes.Role,
+
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero,
+        };
 });
 
 // Autorização
@@ -82,7 +118,8 @@ builder.Services.AddCors(options =>
         policy
             .WithOrigins(
                 "http://localhost:5173",
-                "https://localhost:5173")
+                "https://localhost:5173"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -96,26 +133,36 @@ builder.Services.AddSwaggerGen(options =>
     options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Aurelle API",
-        Version = "v1"
+        Version = "v1",
     });
 
-    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Name = "Authorization",
-        Type = SecuritySchemeType.Http,
-        Scheme = "bearer",
-        BearerFormat = "JWT",
-        In = ParameterLocation.Header,
-        Description =
-            "Digite apenas o token JWT neste campo. " +
-            "O Swagger adicionará automaticamente o prefixo Bearer."
-    });
+    options.AddSecurityDefinition(
+        "Bearer",
+        new OpenApiSecurityScheme
+        {
+            Name = "Authorization",
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description =
+                "Digite apenas o token JWT neste campo. " +
+                "O Swagger adicionará automaticamente " +
+                "o prefixo Bearer.",
+        }
+    );
 
-    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
-    {
-        [new OpenApiSecuritySchemeReference("Bearer", document)] =
-            new List<string>()
-    });
+    options.AddSecurityRequirement(document =>
+        new OpenApiSecurityRequirement
+        {
+            [
+                new OpenApiSecuritySchemeReference(
+                    "Bearer",
+                    document
+                )
+            ] = new List<string>(),
+        }
+    );
 });
 
 var app = builder.Build();
@@ -123,9 +170,13 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
+
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/swagger/v1/swagger.json", "Aurelle API v1");
+        options.SwaggerEndpoint(
+            "/swagger/v1/swagger.json",
+            "Aurelle API v1"
+        );
     });
 }
 
@@ -134,6 +185,7 @@ app.UseHttpsRedirection();
 app.UseCors("Frontend");
 
 app.UseAuthentication();
+
 app.UseAuthorization();
 
 app.MapControllers();
