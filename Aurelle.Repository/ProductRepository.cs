@@ -40,6 +40,28 @@ public class ProductRepository : IProductRepository
             );
     }
 
+    public async Task<bool> TryDecreaseStockAsync(
+        int productId,
+        int quantity,
+        CancellationToken cancellationToken = default
+    )
+    {
+        var affectedRows = await _context.Products
+            .Where(product =>
+                product.ProductId == productId &&
+                product.IsActive &&
+                product.StockQuantity >= quantity)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(
+                    product => product.StockQuantity,
+                    product => product.StockQuantity - quantity
+                ),
+                cancellationToken
+            );
+
+        return affectedRows == 1;
+    }
+
     public async Task<Product> AddAsync(
         Product product,
         CancellationToken cancellationToken = default

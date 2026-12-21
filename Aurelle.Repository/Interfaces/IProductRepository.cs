@@ -13,6 +13,12 @@ public interface IProductRepository
         CancellationToken cancellationToken = default
     );
 
+    Task<bool> TryDecreaseStockAsync(
+        int productId,
+        int quantity,
+        CancellationToken cancellationToken = default
+    );
+
     Task<Product> AddAsync(
         Product product,
         CancellationToken cancellationToken = default

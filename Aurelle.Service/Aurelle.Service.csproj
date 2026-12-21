@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Aurelle.Data\Aurelle.Data.csproj" />
     <ProjectReference Include="..\Aurelle.Model\Aurelle.Model.csproj" />
     <ProjectReference Include="..\Aurelle.Repository\Aurelle.Repository.csproj" />
   </ItemGroup>

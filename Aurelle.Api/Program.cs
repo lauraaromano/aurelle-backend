@@ -48,6 +48,11 @@ builder.Services.AddScoped<
     CartRepository
 >();
 
+builder.Services.AddScoped<
+    IOrderRepository,
+    OrderRepository
+>();
+
 // Services
 builder.Services.AddScoped<
     IProductService,
@@ -62,6 +67,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<
     ICartService,
     CartService
+>();
+
+builder.Services.AddScoped<
+    IOrderService,
+    OrderService
 >();
 
 builder.Services.AddScoped<
