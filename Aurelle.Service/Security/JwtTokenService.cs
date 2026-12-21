@@ -48,9 +48,13 @@ public class JwtTokenService : ITokenService
                 ? parsedExpiration
                 : 120;
 
-        var userRole = string.IsNullOrWhiteSpace(user.Role)
-            ? "Client"
-            : user.Role;
+        var userRole = string.Equals(
+            user.Role?.Trim(),
+            "Admin",
+            StringComparison.OrdinalIgnoreCase
+        )
+            ? "Admin"
+            : "Client";
 
         var claims = new List<Claim>
         {

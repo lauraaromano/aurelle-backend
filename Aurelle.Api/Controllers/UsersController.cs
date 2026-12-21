@@ -152,7 +152,7 @@ public class UsersController : ControllerBase
         }
         catch (InvalidOperationException exception)
         {
-            return Conflict(new
+            return BadRequest(new
             {
                 message = exception.Message,
             });

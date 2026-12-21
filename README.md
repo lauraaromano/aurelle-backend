@@ -37,4 +37,3 @@ aurelle
   "imageUrl": "https://exemplo.com/glow-face-serum.png"
 }
 
-crl + f5
